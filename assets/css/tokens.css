@@ -1,0 +1,69 @@
+/* 《阿祖见过的那种鸟》视觉 token —— 唯一真源
+   稻田金 × 秧苗绿 × 天空蓝 × 鹤羽白
+   儿童剧 · 6–12 岁亲子共赏 · 云南德宏盈江 */
+
+:root {
+  /* 主色 */
+  --paper:        #FFFCF4;   /* 宣纸米白 · 阅读底 */
+  --paper-2:      #F7F1E3;   /* 浅稻色 · 次底 */
+  --paper-3:      #EFE5CE;   /* 稻穗浅 · 卡片 */
+  --ink:          #26332C;   /* 墨绿 · 正文 */
+  --ink-2:        #4C5C50;   /* 次文字 */
+  --ink-3:        #7C8B7E;   /* 辅助 */
+
+  --gold:         #E9A83B;   /* 稻田金 · 主强调 */
+  --gold-deep:    #C9861B;   /* 深稻 · 描边 */
+  --gold-soft:    #F7DB9E;   /* 稻光 */
+
+  --green:        #4E8C5A;   /* 秧苗绿 */
+  --green-deep:   #2F6B40;   /* 深秧 · 标题 */
+  --green-soft:   #DCEBD8;   /* 秧影 */
+
+  --sky:          #6FB7C9;   /* 天空蓝 */
+  --sky-deep:     #3E8FA6;   /* 深空 */
+  --sky-soft:     #DDF0F2;   /* 云影 */
+
+  --crane:        #C7523A;   /* 鹤顶红 · 点睛 */
+  --crane-soft:   #F2D9D2;
+
+  --line:         #E2DAC7;
+  --line-2:       #CFC2A6;
+
+  /* 语义 */
+  --bg:           var(--paper);
+  --fg:           var(--ink);
+  --accent:       var(--gold);
+  --accent-2:     var(--green);
+
+  /* 字体 */
+  --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --sans:  "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --hand:  "LXGW WenKai", "Kaiti SC", "STKaiti", cursive;
+
+  /* 间距阶 · 4 的倍数 */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px;
+  --s12: 48px; --s16: 64px; --s20: 80px; --s24: 96px;
+
+  /* 圆角 · 儿童向柔和 */
+  --r-sm: 8px; --r-md: 16px; --r-lg: 24px; --r-xl: 36px;
+
+  /* 阴影 */
+  --sh-1: 0 2px 8px rgba(38,51,44,.06);
+  --sh-2: 0 8px 24px rgba(38,51,44,.09);
+  --sh-3: 0 16px 48px rgba(38,51,44,.12);
+
+  --maxw: 1080px;
+}
+
+/* 深色场景（仅英雄屏与尾声块使用） */
+.theme-dark {
+  --bg: #1E3329;
+  --fg: #F7F1E3;
+  --line: rgba(247,241,227,.18);
+  --paper: #1E3329;
+  --paper-2: #274337;
+  --ink: #F7F1E3;
+  --ink-2: #D8E4D5;
+  --ink-3: #A9BDAE;
+}

@@ -1,0 +1,7 @@
+# 剧本源文件与中间产物不入库（正文不进公开仓库）
+source/script_full.json
+source/paras.json
+source/table_index.json
+source/tbl_*.json
+outputs/
+.DS_Store
