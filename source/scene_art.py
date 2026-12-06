@@ -35,8 +35,8 @@ def render(sid, caption):
     rel = "assets/img/" + fn
     if not os.path.exists(path):
         return ""
-    return ('<figure class="scene-art reveal">'
-            '<div class="scene-art-canvas"><img src="%s" alt="%s" loading="lazy" decoding="async"></div>'
+    return ('<figure class="scene-art">'
+            '<div class="scene-art-canvas"><img src="%s" alt="%s" loading="eager" decoding="async"></div>'
             '<figcaption class="sc-cap"><span class="sc-cap-mark">&#10087;</span>'
             '<span class="sc-cap-text">%s</span></figcaption>'
             '</figure>' % (rel, (caption + " · " + sub).replace('"', ''), sub))
