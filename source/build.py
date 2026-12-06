@@ -39,8 +39,10 @@ RE_ACT = re.compile(r"^（[^）]*）$")
 RE_END = re.compile(r"^（(幕|剧终)）$")
 RE_LINE = re.compile(r"^([\u4e00-\u9fa5A-Za-z·]{1,8})[：:](.*)$")
 
-def render_lines(items):
-    """把段落序列渲染为 HTML。用状态机管理唱段卡片的开合。"""
+def render_lines(items, art_points=None):
+    """把段落序列渲染为 HTML。用状态机管理唱段卡片的开合。
+    art_points: {段落索引: 插画 key}，遍历到该段落前插入对应情节插画。"""
+    art_points = art_points or {}
     out = []
     in_song = False
     CUE_START = ("领", "齐", "二声部", "童声", "尾", "前奏", "念白", "引", "主歌", "副歌",
@@ -53,6 +55,13 @@ def render_lines(items):
             in_song = False
 
     for i in items:
+        # 情节节点插画：插在该段落之前（先关唱段，避免图片落进唱段卡里）
+        if i in art_points:
+            close_song()
+            fig = scene_art.render_point(art_points[i], p(i)[:40])
+            if fig:
+                out.append(fig)
+
         s = p(i).strip()
         if not s:
             continue
@@ -262,7 +271,7 @@ def build_index():
 <div class="stat"><div class="n">72<small> 分钟</small></div><div class="l">完整版首演</div></div></div>'''
 
     hero = '''<section class="hero hero-cover">
-  <div class="hero-cover-art"><img src="assets/img/hero.jpg" alt="夕阳下的金色稻田，祖孙剪影与归来的白鹭" loading="eager" decoding="async"></div>
+  <div class="hero-cover-art"><img src="assets/img/hero.jpg" alt="云南德宏傣家竹楼与夕阳稻田，祖孙剪影与归来的赤颈鹤" loading="eager" decoding="async"></div>
   <div class="hero-cover-shade"></div>
   <div class="wrap hero-cover-in">
     <div class="eyebrow"><svg class="bird" viewBox="0 0 24 24" fill="#D25C42" aria-hidden="true"><path d="M2 13q5-7 10 0 5-7 10 0-6 2-10 0-4 2-10 0z"/></svg>少儿合唱童话剧 · 云南德宏盈江</div>
@@ -276,7 +285,7 @@ def build_index():
   <div class="sec-head"><div class="sec-kicker">THE THREE THREADS</div><h2 class="sec-title">一部剧，三条线</h2><p class="sec-sub">孩子听情节，家长听处境。三条线并行，谁都不掉队。</p></div>
   <div class="grid grid-3">
     <div class="card line-card"><div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#C9861B" stroke-width="2"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-3a7 7 0 0114 0v3"/></svg></div><div class="num">01 · 行动线</div><h3>孩子是主角</h3><p>要拍、要录、要守、要算账、要留下这一季稻——全剧每一步都由孩子走。老人只提供一句话，大人只提供困难。</p></div>
-    <div class="card line-card"><div class="icon-badge green"><svg viewBox="0 0 24 24" fill="none" stroke="#4E8C5A" stroke-width="2"><path d="M12 21V9M12 9C7 9 5 6 5 3c5 0 7 3 7 6zM12 13c5 0 7-3 7-6-5 0-7 3-7 6z"/></svg></div><div class="num">02 · 因果线</div><h3>田里的名单</h3><p>不是口号，是一条能数的链子：水浅了，蛙就没了；蛙没了，虫就多了；虫多了，白鹭还留得住，鹤留不住。全剧出现七次。</p></div>
+    <div class="card line-card"><div class="icon-badge green"><svg viewBox="0 0 24 24" fill="none" stroke="#4E8C5A" stroke-width="2"><path d="M12 21V9M12 9C7 9 5 6 5 3c5 0 7 3 7 6zM12 13c5 0 7-3 7-6-5 0-7 3-7 6z"/></svg></div><div class="num">02 · 因果线</div><h3>田里的名单</h3><p>不是口号，是一条能数的链子：水浅了，蛙就没了；蛙没了，虫就多了；虫多了，白鹭还留得住，赤颈鹤留不住。全剧出现七次。</p></div>
     <div class="card line-card"><div class="icon-badge sky"><svg viewBox="0 0 24 24" fill="none" stroke="#3E8FA6" stroke-width="2"><path d="M4 12c3-4 5 4 8 0s5 4 8 0M4 17c3-4 5 4 8 0s5 4 8 0"/></svg></div><div class="num">03 · 趣味线</div><h3>物会说话</h3><p>水、泥鳅、瓶子、稻子全都自己开口，全由孩子演。孩子演东西比演人放得开，观众也最容易笑。</p></div>
   </div>
 </div></section>'''
@@ -379,16 +388,29 @@ def build_script():
         toc.append('<a href="#%s">%s</a>' % (sid, name))
     toc.append('</aside>')
 
+    # 正文情节节点插画：段落索引 -> 插画 key（索引对应剧本原文段落）
+    POINT_AT = {
+        76: "s1a",    # 物说·水 + 竹筒
+        110: "s1b",   # 《比人还高》1958 一排鹤
+        151: "s2a",   # 坤叔弹纸、岩帅数稻粒
+        280: "s3a",   # 物说·泥鳅 + 跳格子
+        783: "s8a",   # 《不收》象脚鼓
+        848: "s9a",   # 物说·瓶子
+        922: "s9b",   # 红外糊照片
+        1061: "s10a", # 举牌归来
+    }
+
     scene_html = []
     for name, sid, lo, hi in SCENES:
         title = p(lo)
         items = [i for i in range(lo, hi + 1) if i in D]
         body_items = [i for i in items if i != lo]
         art = scene_art.render(sid, name)
+        pts = {k: v for k, v in POINT_AT.items() if lo <= k <= hi}
         scene_html.append('''<article class="scene" id="%s"><div class="scene-head"><div class="act-label">%s</div><h2>%s</h2></div>
 %s
 %s
-</article>''' % (sid, E(name), E(title), art, render_lines(body_items)))
+</article>''' % (sid, E(name), E(title), art, render_lines(body_items, pts)))
 
     body = page_head("THE SCRIPT", "剧本全文", "三幕十场，加序、间场、尾声。全本 v12 ／ 2026-12-06。")
     body += '''<section class="block"><div class="wrap"><div class="script-layout">

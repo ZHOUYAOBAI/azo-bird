@@ -340,6 +340,11 @@ td strong { color: var(--green-deep); }
   font-family: var(--serif); font-size: 14px; color: var(--ink-2); line-height: 1.6;
 }
 .sc-cap-mark { color: var(--crane); font-size: 16px; flex: none; }
+/* 正文情节节点插画：比场次大图更紧凑，带左侧鹤红标记条 */
+.scene-art-point { margin: var(--s10) 0; border-left: 4px solid var(--crane); }
+.scene-art-point .scene-art-canvas img { transform: scale(1.02); }
+.scene-art-point:hover .scene-art-canvas img { transform: scale(1.06); }
+.scene-art-point .sc-cap { font-size: 13.5px; color: var(--ink-2); background: var(--paper-2); }
 
 .stage { color: var(--ink-3); font-size: 14px; }
 .stage.dir {
