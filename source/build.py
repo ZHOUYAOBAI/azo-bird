@@ -434,6 +434,14 @@ DEMOS = [
      "assets/audio/song04-tianlide-mingzi.mp3", "assets/img/s4.jpg",
      "白鹭、水牛、野猪、谷雀……田里的每一样，都有自己的名字和声音。八个生灵段，每段四句领唱加一句四字齐唱，段间拟声层叠。",
      "2:06", ["少儿合唱", "生灵组曲", "四字齐唱"]),
+    (6, "一根白羽毛", "全剧唯一的抒情歌 · 独唱＋童声哼鸣",
+     "assets/audio/song06-yigen-baimaoyu.mp3", "assets/img/song06-feather.jpg",
+     "它轻，轻得像没有。玉罕把一根攥了六十五年的白羽毛举起来对着光，太阳从它里面走，走完了，它还是白的。全剧唯一没有台下句的一首——太轻，不许跟。",
+     "1:47", ["独唱", "童声哼鸣", "3/4 很慢"]),
+    (10, "阿祖见过的那种鸟", "主题歌 · 领＋齐＋三声部",
+     "assets/audio/song10-azujian-guo-de-nazhongniao.mp3", "assets/img/song10-theme.jpg",
+     "比人还高，脖子是红的，叫起来像牛角。玉罕举起竹筒教全场吹两声，三只赤颈鹤回头应了两声——往后谁再问我，我说：我看见了。",
+     "2:24", ["主题歌", "三声部合唱", "全场互动"]),
 ]
 
 def build_demos():
@@ -469,7 +477,7 @@ def build_demos():
         return ""
     return '''<section class="block demo-block" id="demo"><div class="wrap">
   <div class="sec-head"><div class="sec-kicker">LISTEN</div><h2 class="sec-title">歌曲展示栏</h2>
-    <p class="sec-sub">原创 demo 试听。点播放，听田里的名字一个一个被叫出来。</p></div>
+    <p class="sec-sub">原创 demo 试听。点播放，听这个故事里的名字与羽毛，一声一声被叫出来。</p></div>
   <div class="demo-list">%s</div>
 </div></section>''' % "\n".join(cards)
 
