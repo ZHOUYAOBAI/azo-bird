@@ -4,4 +4,5 @@ source/paras.json
 source/table_index.json
 source/tbl_*.json
 outputs/
+__pycache__/
 .DS_Store

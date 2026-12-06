@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- 竖版海报 1080×1440（可打印张贴）。由 source/make_art.py 截图生成 assets/img/poster.jpg -->
+<html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;600;700&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1080px; height: 1440px; overflow: hidden; position: relative; background: #FFFCF2; }
+  .art-wrap { position: absolute; top: 0; left: 0; width: 1080px; height: 900px; overflow: hidden; }
+  .art { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
+  .art-shade { position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(18,33,25,.34) 0%, rgba(18,33,25,0) 22%, rgba(18,33,25,0) 62%, rgba(18,33,25,.55) 100%); }
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 620px; padding: 54px 64px 46px;
+    background: linear-gradient(180deg, #FFFCF2 0%, #FBF4E3 100%);
+    border-top: 6px solid #EEB23E; }
+  .eyebrow { font-size: 17px; letter-spacing: .18em; color: #CB891A; font-weight: 700; }
+  h1 { margin-top: 14px; font-family: "Noto Serif SC", serif; font-size: 76px; line-height: 1.14; font-weight: 900; color: #26372C; }
+  h1 .mark { color: #CB891A; position: relative; display: inline-block; }
+  h1 .mark::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 12px;
+    background: rgba(210,92,66,.28); z-index: 0; }
+  h1 .mark > * { position: relative; z-index: 1; }
+  .lede { margin-top: 16px; font-size: 22px; line-height: 1.7; color: #536456; font-family: "LXGW WenKai TC", cursive; }
+  .meta { margin-top: 24px; display: flex; gap: 44px; font-size: 17px; color: #536456; }
+  .meta b { display: block; font-size: 12px; letter-spacing: .16em; color: #8B9889; font-weight: 700; margin-bottom: 4px; }
+  .bottom { position: absolute; left: 64px; right: 64px; bottom: 46px; display: flex; align-items: center; gap: 22px;
+    border-top: 1px dashed #D6C8A7; padding-top: 24px; }
+  .qr { width: 104px; height: 104px; border-radius: 10px; border: 1px solid #E9E0CB; background: #FFFCF2; padding: 6px; }
+  .btext b { display: block; font-family: "Noto Serif SC", serif; font-size: 20px; color: #26372C; margin-bottom: 5px; }
+  .btext span { font-size: 15px; color: #8B9889; letter-spacing: .02em; }
+  .stamp { position: absolute; right: 64px; top: -104px; width: 156px; height: 156px; border-radius: 50%;
+    background: rgba(210,92,66,.92); color: #FFF6F2; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; font-family: "Noto Serif SC", serif; font-weight: 900;
+    line-height: 1.25; box-shadow: 0 12px 30px rgba(120,40,25,.35); }
+  .stamp .s1 { font-size: 30px; }
+  .stamp .s2 { font-size: 13px; letter-spacing: .1em; font-weight: 700; opacity: .9; margin-top: 4px; }
+</style></head><body>
+<div class="art-wrap">
+  <img class="art" src="../assets/img/song10-theme.jpg" alt="">
+  <div class="art-shade"></div>
+</div>
+<div class="panel">
+  <div class="eyebrow">少儿合唱童话剧 · 三幕十场 · 云南德宏盈江</div>
+  <h1>阿祖见过的<br><span class="mark">那种鸟</span></h1>
+  <p class="lede">用一季稻田，去等一种四十年没人见过的鸟。</p>
+  <div class="meta">
+    <div><b>编 剧</b>白耀洲　孙子岚</div>
+    <div><b>音 乐</b>彭侠颖　白耀洲</div>
+    <div><b>适 龄</b>6–12 岁 · 亲子共赏</div>
+  </div>
+  <div class="bottom">
+    <img class="qr" src="../assets/img/qr.png" alt="剧本站二维码">
+    <div class="btext"><b>剧本全文 · 十首唱段 · 排演与授权</b><span>zhouyaobai.github.io/azo-bird</span></div>
+  </div>
+  <div class="stamp"><div class="s1">三幕十场</div><div class="s2">46–56 人</div></div>
+</div>
+</body></html>

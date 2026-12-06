@@ -8,6 +8,23 @@ SRC = os.path.join(BASE, "source", "script_full.json")
 DATA = json.load(open(SRC, encoding="utf-8"))
 D = {x["i"]: x for x in DATA}
 
+# ---------- 站点信息（改这里，全站生效）----------
+SITE = {
+    "url": "https://zhouyaobai.github.io/azo-bird/",
+    "title": "阿祖见过的那种鸟",
+    "og_image": "assets/img/og.jpg",   # 1200×630 分享卡
+    "poster": "assets/img/poster.jpg", # 1080×1440 竖版海报
+}
+
+# ---------- 联系方式（把空字符串填上，对应条目自动出现）----------
+CONTACT = {
+    "wechat": "",   # 微信号 / 公众号名
+    "email": "",    # 邮箱
+    "phone": "",    # 电话
+    "org": "",      # 演出或发行单位（如有）
+    "note": "来函请注明使用单位、演出场次，以及是否需要改编授权。",
+}
+
 def E(s):
     return html.escape(str(s), quote=False)
 
@@ -128,33 +145,85 @@ def render_lines(items, art_points=None):
 # ---------- 页面骨架 ----------
 NAV = [
     ("index.html", "首页"), ("story.html", "故事与人物"), ("script.html", "剧本"),
-    ("songs.html", "唱段"), ("create.html", "创作与附录"),
+    ("songs.html", "唱段"), ("create.html", "创作与附录"), ("book.html", "带回剧场"),
 ]
 
 def nav_html(active):
-    links = "".join(
-        '<a href="%s"%s>%s</a>' % (f, ' class="on"' if f == active else "", n)
-        for f, n in NAV
-    )
+    links = ""
+    for f, n in NAV:
+        cls = ("on " if f == active else "") + ("nav-cta" if f == "book.html" else "")
+        links += '<a href="%s"%s>%s</a>' % (f, (' class="%s"' % cls.strip()) if cls.strip() else "", n)
     return '''<nav class="nav"><div class="nav-in">
   <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#E9A83B"/><path d="M12 28c6-2 10-8 13-13 1 5 5 8 11 10-4 1-7 4-9 8-2-4-5-6-9-7-2 1-4 1-6 2z" fill="#FFFDF6"/><circle cx="17" cy="17" r="2.4" fill="#C7523A"/></svg>阿祖见过的那种鸟</a>
   <button class="nav-toggle" aria-label="菜单"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <div class="nav-links">%s</div>
 </div></nav>''' % links
 
-FOOT = '''<footer class="footer"><div class="wrap footer-in">
-  <div><strong>《阿祖见过的那种鸟》</strong><br>少儿合唱童话剧 · 三幕十场 · 云南德宏盈江<br>全本 v12 ／ 2026-12-06</div>
-  <div>编剧：白耀洲　孙子岚<br>音乐：彭侠颖　白耀洲<br><a href="https://github.com/ZHOUYAOBAI" target="_blank" rel="noopener">ZHOUYAOBAI @ GitHub</a></div>
-  <div>适龄 6–12 岁 · 亲子共赏<br>孩子听情节，家长听处境<br>本稿不绑定任何院团、学校或中心</div>
-</div></footer>
-<button class="totop" aria-label="返回顶部">↑</button>'''
+def contact_rows():
+    """把填好的联系方式拼成条目；没填的字段不出现。"""
+    rows = []
+    if CONTACT["wechat"]:
+        rows.append(("微信", E(CONTACT["wechat"])))
+    if CONTACT["email"]:
+        rows.append(("邮箱", '<a href="mailto:%s">%s</a>' % (E(CONTACT["email"]), E(CONTACT["email"]))))
+    if CONTACT["phone"]:
+        rows.append(("电话", E(CONTACT["phone"])))
+    if CONTACT["org"]:
+        rows.append(("演出单位", E(CONTACT["org"])))
+    return rows
 
-def page(title, active, head, body, desc=""):
+def contact_block(cls="foot-contact"):
+    """页脚联系条：一行放不下就换成两行；一项都没填时退回 GitHub 主页。"""
+    rows = contact_rows()
+    if rows:
+        inner = "".join('<div class="fc-item"><span class="fc-k">%s</span><span class="fc-v">%s</span></div>' % (k, v) for k, v in rows)
+    else:
+        inner = ('<div class="fc-item"><span class="fc-k">联系</span><span class="fc-v">'
+                 '<a href="https://github.com/ZHOUYAOBAI" target="_blank" rel="noopener">作者 GitHub 主页</a></span></div>')
+    return '<div class="%s">%s</div>' % (cls, inner)
+
+FOOT = '''<footer class="footer"><div class="wrap">
+<div class="foot-cta">
+  <div class="foot-cta-txt"><strong>要把这台戏带回你的剧场？</strong>
+    <span>版本、时长、演员编制、道具、换装与授权，一页说清。</span></div>
+  <a class="btn btn-gold" href="book.html">看排演与授权 →</a>
+</div>
+<div class="footer-in">
+  <div><strong>《阿祖见过的那种鸟》</strong><br>少儿合唱童话剧 · 三幕十场 · 云南德宏盈江<br>全本 v12 ／ 2026-12-06</div>
+  <div>编剧：白耀洲　孙子岚<br>音乐：彭侠颖　白耀洲<br>CONTACT_NOTE</div>
+  <div>适龄 6–12 岁 · 亲子共赏<br>孩子听情节，家长听处境<br>本稿不绑定任何院团、学校或中心</div>
+</div>
+CONTACT_BLOCK
+</div></footer>
+<button class="totop" aria-label="返回顶部"><svg class="totop-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr-bg" cx="24" cy="24" r="22"/><circle class="tr-fg" cx="24" cy="24" r="22"/></svg><span class="totop-arrow">↑</span></button>'''
+
+FOOT = FOOT.replace("CONTACT_NOTE", E(CONTACT["note"])).replace("CONTACT_BLOCK", contact_block())
+
+def page(title, active, head, body, desc="", og_title=None):
+    url = SITE["url"] + ("" if active == "index.html" else active)
+    og_title = og_title or ("%s · %s" % (title, SITE["title"]))
+    og_img = SITE["url"] + SITE["og_image"]
     return '''<!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%s · 阿祖见过的那种鸟</title>
 <meta name="description" content="%s">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="《阿祖见过的那种鸟》· 少儿合唱童话剧">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="%s">
+<meta property="og:title" content="%s">
+<meta property="og:description" content="%s">
+<meta property="og:image" content="%s">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="《阿祖见过的那种鸟》海报：云南德宏稻田、祖孙与赤颈鹤">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="%s">
+<meta name="twitter:description" content="%s">
+<meta name="twitter:image" content="%s">
+<meta name="theme-color" content="#EEB23E">
+<link rel="canonical" href="%s">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
 </head><body>
@@ -163,12 +232,86 @@ def page(title, active, head, body, desc=""):
 <main>%s</main>
 %s
 <script src="assets/js/main.js"></script>
-</body></html>''' % (E(title), E(desc), nav_html(active), head, body, FOOT)
+</body></html>''' % (E(title), E(desc), url, E(og_title), E(desc), og_img, E(og_title), E(desc), og_img, url,
+                     nav_html(active), head, body, FOOT)
 
 def page_head(kicker, title, desc):
     return '''<header class="page-head"><div class="wrap">
   <div class="kicker">%s</div><h1>%s</h1><p>%s</p>
 </div></header>''' % (E(kicker), E(title), E(desc))
+
+# ---------- 首页剧照画廊（点开回到剧本对应场次）----------
+def wave(color):
+    """区块之间的波浪分隔。颜色取下一块的底色。"""
+    return ('<div class="wave" aria-hidden="true" style="color:%s">'
+            '<svg viewBox="0 0 1440 46" preserveAspectRatio="none">'
+            '<path d="M0 46 L0 22 C 200 6 340 34 560 24 C 760 15 880 30 1080 20 C 1200 14 1320 12 1440 20 L1440 46 Z" fill="currentColor"/>'
+            '</svg></div>') % color
+
+GALLERY = [
+    ("s1.jpg",  "s1",  "第一幕 · 第一场", "黄昏 · 江湾田埂 —— 她举起破手机，拍一条会动的水"),
+    ("s1b.jpg", "s1",  "第一幕 · 第一场", "《比人还高》—— 1958 年，一排红脖子的鸟站在水里，比人还高"),
+    ("s4.jpg",  "s4",  "第一幕 · 第四场", "傍晚 · 稻田与竹林 —— 白鹭、水牛、野猪、谷雀，都开口了"),
+    ("s7.jpg",  "s7",  "第二幕 · 第七场", "清晨 · 江边有雾 —— 两指捏住羽根，递出去，停三秒"),
+    ("s9a.jpg", "s9",  "第三幕 · 第九场", "物说 · 瓶子 —— 七个孩子举空农药瓶当话筒：我们一直在"),
+    ("s10.jpg", "s10", "尾声 · 第十场",   "第六年 · 清晨有雾 —— 三只赤颈鹤，落回这片浅水"),
+]
+
+def gallery_html():
+    items = []
+    for i, (fn, anchor, scene, cap) in enumerate(GALLERY):
+        items.append('''<a class="gal-item reveal" data-d="%d" href="script.html#%s"
+  data-lb="assets/img/%s" data-alt="%s：%s" data-scene="%s" data-cap="%s" data-href="script.html#%s">
+<img src="assets/img/%s" alt="%s：%s" loading="lazy" decoding="async">
+<span class="gal-cap"><span class="gal-scene">%s</span><span class="gal-text">%s</span></span>
+</a>''' % (i % 4, anchor, fn, E(scene), E(cap), E(scene), E(cap), anchor,
+           fn, E(scene), E(cap), E(scene), E(cap)))
+    return '''<section class="block"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">THE PICTURE BOOK</div><h2 class="sec-title">十九幅水彩</h2>
+    <p class="sec-sub">全剧按绘本画法插画：十一幅场次图，八幅情节图。点任意一幅，回到剧本里它发生的那一场。</p></div>
+  <div class="gallery">%s</div>
+</div></section>''' % "".join(items)
+
+# ---------- 播放器与首页试听条 ----------
+def player_html(src, dur=""):
+    return '''<div class="player" data-src="%s">
+      <button class="player-btn" type="button" aria-label="播放">
+        <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+      <div class="player-main">
+        <div class="player-bar"><div class="player-fill"></div><div class="player-knob"></div></div>
+        <div class="player-meta"><span class="player-time">0:00</span><span class="player-dur">%s</span></div>
+      </div>
+    </div>''' % (E(src), E(dur))
+
+def avail_demos():
+    return [d for d in DEMOS if os.path.exists(os.path.join(BASE, d[3]))]
+
+def build_listen():
+    """首页试听条：音乐剧要先听，点开就响。"""
+    demos = avail_demos()
+    if not demos:
+        return ""
+    rows = []
+    for num, title, sub, audio, cover, desc, dur, tags in demos:
+        rows.append('''<article class="dm-item reveal">
+  <div class="dm-cover"><img src="%s" alt="《%s》插画" loading="lazy" decoding="async"><span class="demo-no">DEMO %02d</span></div>
+  <div class="dm-info">
+    <h3>《%s》</h3>
+    <div class="demo-sub">%s</div>
+    %s
+    <a class="demo-link" href="songs.html#song%d">查看完整唱词 ↓</a>
+  </div>
+</article>''' % (cover, E(title), num, E(title), E(sub), player_html(audio, dur), num))
+    cn = {1: "一", 2: "两", 3: "三", 4: "四", 5: "五"}.get(len(demos), str(len(demos)))
+    return '''<section class="block demo-block" id="listen"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">LISTEN FIRST</div><h2 class="sec-title">先听%s段</h2>
+    <p class="sec-sub">音乐剧要先听。一首众生灵、一根白羽毛、一首主题歌——点开就响。</p></div>
+  <div class="dm-list">%s</div>
+  <p class="dm-more"><a href="songs.html">十首唱段与全部试听 →</a></p>
+</div></section>''' % (cn, "".join(rows))
 
 # ============================================================
 # 首页
@@ -273,12 +416,18 @@ def build_index():
     hero = '''<section class="hero hero-cover">
   <div class="hero-cover-art"><img src="assets/img/hero.jpg" alt="云南德宏傣家竹楼与夕阳稻田，祖孙剪影与归来的赤颈鹤" loading="eager" decoding="async"></div>
   <div class="hero-cover-shade"></div>
+  <div class="hero-flyers" aria-hidden="true">
+    <span class="flyer f1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 13c3-6 7-6 10 0 3-6 7-6 10 0"/></svg></span>
+    <span class="flyer f2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 13c3-6 7-6 10 0 3-6 7-6 10 0"/></svg></span>
+    <span class="flyer f3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 13c3-6 7-6 10 0 3-6 7-6 10 0"/></svg></span>
+  </div>
   <div class="wrap hero-cover-in">
     <div class="eyebrow"><svg class="bird" viewBox="0 0 24 24" fill="#D25C42" aria-hidden="true"><path d="M2 13q5-7 10 0 5-7 10 0-6 2-10 0-4 2-10 0z"/></svg>少儿合唱童话剧 · 云南德宏盈江</div>
     <h1>阿祖见过的<br><span class="mark">那种鸟</span></h1>
     <p class="lede">老人的一根羽毛被鉴定成白鹭的，全村都说他编了一辈子。<br>他的曾孙女不信，<strong>用一季稻田，去等一种四十年没人见过的鸟。</strong></p>
     <div class="hero-cta"><a class="btn btn-primary" href="story.html">走进这个故事 →</a><a class="btn btn-ghost" href="script.html">阅读剧本</a><span class="hero-note">编剧 白耀洲 · 孙子岚 ／ 音乐 彭侠颖 · 白耀洲</span></div>
   </div>
+  <div class="hero-scroll" aria-hidden="true"><span class="hs-line"></span>往下看</div>
 </section>'''
 
     three = '''<section class="block"><div class="wrap">
@@ -292,31 +441,46 @@ def build_index():
 
     green = '''<section class="block green"><div class="wrap">
   <div class="sec-head"><div class="sec-kicker">THE STORY</div><h2 class="sec-title">一个关于"我见过"的故事</h2></div>
-  <p class="quote">"羽毛是白鹭的，我见过的是红脖子的。<br><span class="em">这两件事都在。</span>你们要哪一个，我不管，我两个都有。"</p>
+  <p class="quote"><span class="q-l">"羽毛是白鹭的，我见过的是红脖子的。</span><span class="q-l"><span class="em">这两件事都在。</span>你们要哪一个，我不管，我两个都有。"</span></p>
   <div class="quote-by">—— 阿祖，八十四岁</div>
   <div style="text-align:center;margin-top:var(--s12)"><a class="btn btn-primary" style="background:var(--gold);color:#26332C" href="story.html">读完整的故事 →</a></div>
 </div></section>'''
 
-    versions = '''<section class="block tint"><div class="wrap">
+    versions = '''<section class="block tint">%s<div class="wrap">
   <div class="sec-head"><div class="sec-kicker">TWO VERSIONS · ONE SCRIPT</div><h2 class="sec-title">两个版本，同一剧本</h2><p class="sec-sub">两条线、十首歌、所有场次、所有编排，两版完全一致。排完一版，另一版只需换六个人和两周排练。</p></div>
   <div class="version">
     <div class="v a"><div class="tag">A 本 · 全儿童版</div><h3>所有角色都由孩子扮演</h3><p>八十四岁的阿祖、六十一岁的爷爷、四十五岁的收购商、一棵树、一片水、一场雾——全是孩子。46–56 人。不求模仿得像，求演得真。</p></div>
     <div class="v b"><div class="tag">B 本 · 成人同台版</div><h3>老人与成人由成人演员扮演</h3><p>阿祖、岩相、岩帅、村主任、坤叔、老董六角改由成人扮演（各 1 人），孩子仍演孩子、动物与自然。约 40 人。不重写剧本，只换六个位置。</p></div>
   </div>
-</div></section>'''
+</div></section>''' % wave("#FBF4E3")
 
     cta = '''<section class="block"><div class="wrap" style="text-align:center">
   <div class="sec-kicker">EXPLORE</div><h2 class="sec-title">接下来看什么</h2>
-  <div class="grid grid-4" style="margin-top:var(--s10)">
+  <div class="grid explore-grid" style="margin-top:var(--s10)">
     <a class="card" href="story.html"><h3>故事与人物</h3><p>剧情梗概、人物小传、写作参数</p></a>
     <a class="card" href="script.html"><h3>剧本全文</h3><p>三幕十场，带目录逐场阅读</p></a>
     <a class="card" href="songs.html"><h3>十首唱段</h3><p>完整唱词、声部编制、台下句</p></a>
     <a class="card" href="create.html"><h3>创作与附录</h3><p>史实、编排、灯光、生态线索</p></a>
+    <a class="card card-cta" href="book.html"><h3>带回剧场</h3><p>版本、编制、道具、授权与联系</p></a>
   </div>
 </div></section>'''
 
-    body = hero + st + three + green + versions + cta
-    return page("首页", "index.html", "", body, "少儿合唱童话剧《阿祖见过的那种鸟》官方站：用一季稻田，等一种四十年没人见过的鸟。")
+    band = '''<section class="block band-cta">%s<div class="wrap"><div class="band-cta-in">
+  <div class="band-cta-txt">
+    <div class="sec-kicker">BRING IT HOME</div>
+    <h2 class="sec-title">这台戏，可以是你们的</h2>
+    <p class="sec-sub">少年宫、学校、儿童剧团、专业院团——两种演出版本、三个时长档、一套能照着做的排练方法书。该说明白的，都写在同一页上。</p>
+  </div>
+  <div class="band-cta-btns">
+    <a class="btn btn-primary" href="book.html">带回我的剧场 →</a>
+    <a class="btn btn-ghost" href="script.html">先读剧本</a>
+  </div>
+</div></div></section>''' % wave("#2E6642")
+
+    body = hero + st + three + green + versions + build_listen() + gallery_html() + band + cta
+    return page("首页", "index.html", "", body,
+                "少儿合唱童话剧《阿祖见过的那种鸟》官方站：用一季稻田，等一种四十年没人见过的鸟。",
+                og_title="阿祖见过的那种鸟 · 少儿合唱童话剧")
 
 # ============================================================
 # 故事与人物
@@ -460,19 +624,10 @@ def build_demos():
     <div class="demo-sub">%s</div>
     <p class="demo-desc">%s</p>
     <div class="demo-tags">%s</div>
-    <div class="player" data-src="%s">
-      <button class="player-btn" type="button" aria-label="播放">
-        <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-      </button>
-      <div class="player-main">
-        <div class="player-bar"><div class="player-fill"></div><div class="player-knob"></div></div>
-        <div class="player-meta"><span class="player-time">0:00</span><span class="player-dur">%s</span></div>
-      </div>
-    </div>
+    %s
     <a class="demo-link" href="#song%d">查看完整唱词 ↓</a>
   </div>
-</article>''' % (cover, E(title), num, E(title), E(sub), E(desc), tag_html, audio, E(dur), num))
+</article>''' % (cover, E(title), num, E(title), E(sub), E(desc), tag_html, player_html(audio, dur), num))
     if not cards:
         return ""
     return '''<section class="block demo-block" id="demo"><div class="wrap">
@@ -622,12 +777,114 @@ favicon = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle
 os.makedirs(os.path.join(BASE, "assets"), exist_ok=True)
 open(os.path.join(BASE, "assets", "favicon.svg"), "w", encoding="utf-8").write(favicon)
 
+def contact_card():
+    """联系与授权卡片。页脚放简版，这里放完整版。"""
+    rows = contact_rows()
+    if rows:
+        inner = "".join('<div class="cc-item"><span class="cc-k">%s</span><span class="cc-v">%s</span></div>' % (k, v) for k, v in rows)
+    else:
+        inner = ('<div class="cc-item"><span class="cc-k">联系</span><span class="cc-v">'
+                 '<a href="https://github.com/ZHOUYAOBAI" target="_blank" rel="noopener">作者 GitHub 主页</a></span></div>')
+    return '''<div class="contact-card">
+  <div class="cc-head"><div class="sec-kicker">CONTACT &amp; RIGHTS</div><h2>联系与授权</h2></div>
+  <div class="cc-rows">%s</div>
+  <p class="cc-note">%s</p>
+  <div class="cc-btns">
+    <a class="btn btn-primary" href="script.html">先读完整剧本</a>
+    <a class="btn btn-ghost" href="create.html">看附录十三则</a>
+  </div>
+  <p class="cc-fine">本稿不绑定任何院团、学校或中心。授权与改编事宜一事一议，来函说明使用单位与演出场次即可。</p>
+</div>''' % (inner, E(CONTACT["note"]))
+
+def build_book():
+    body = page_head("STAGE & RIGHTS", "把这台戏带回你的剧场",
+                     "版本、时长、演员编制、道具、换装与授权——一页说清，不留悬念。")
+
+    body += '''<section class="block"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">THREE EDITIONS</div><h2 class="sec-title">三个时长档</h2>
+    <p class="sec-sub">剧本不只给一个长度。场地、申报口径、经费都不同，落点就得不同——三种都排得出来。</p></div>
+  <div class="version version3">
+    <div class="v a"><div class="tag">完整版</div><h3>72–76 分钟</h3><p>全三幕十场，含间场 2′30″。首演与对外演出的标准形态。按台本估：念白与舞台提示约 6 100 字，十首唱段按排练实测计，换景与静场 7 分钟，尾声大屏段 6 分钟。</p></div>
+    <div class="v b"><div class="tag">巡演版</div><h3>60–64 分钟</h3><p>按“七刀”顺序裁，落点 60′00″–64′00″，间场不动。七刀互不牵连，各刀省下的时间见表内。改词、删场、换版本，都不重写剧本。</p></div>
+    <div class="v c"><div class="tag">校园单幕教学版</div><h3>25 分钟</h3><p>删第四场动物整场，保留白鹭老爹一段，其余压缩为谷雀传话 40 秒。尾声大屏三级可降为不上屏，无投影场地也能演。</p></div>
+  </div>
+</div></section>'''
+
+    body += '''<section class="block tint"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">CUT DOWN TO 60′</div><h2 class="sec-title">七刀</h2>
+    <p class="sec-sub">按顺序动这七刀，各刀互不牵连；不要动的五处也一并列在下面。</p></div>
+  %s
+  <div class="hint">不要动的五处：第九场阿祖吹竹筒后的空场、间场（六年）、第九场老董那句“中国境内，没有了”、第七场阿祖那句“这两件事都在”、尾声那把竹凳。</div>
+</div></section>''' % table(1132)
+
+    body += '''<section class="block"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">TWO VERSIONS · ONE SCRIPT</div><h2 class="sec-title">A 本与 B 本</h2>
+    <p class="sec-sub">两条线、十首歌、所有场次、所有编排，两版完全一致。排完一版，另一版只需换六个人和两周排练。</p></div>
+  %s
+</div></section>''' % table(42)
+
+    body += '''<section class="block tint"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">CASTING</div><h2 class="sec-title">演员编制</h2>
+    <p class="sec-sub">A 本 46–56 人全部由孩子扮演；B 本只把六个成人角色换成成人演员，其余不动。</p></div>
+  %s
+  <div class="sec-head" style="margin-top:var(--s12)"><h3 class="sub-title">A 本九人主表与兼任</h3></div>
+  %s
+  <div class="sec-head" style="margin-top:var(--s12)"><h3 class="sub-title">六个成人角色的分寸</h3>
+    <p class="sec-sub">这一栏是整部剧的难处所在。演法不对，人物就塌。</p></div>
+  %s
+</div></section>''' % (table(1189), table(1193), table(1196))
+
+    body += '''<section class="block"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">STAGING</div><h2 class="sec-title">场面编排与排练量</h2>
+    <p class="sec-sub">十一个段落的动作要点与“几次课”的排练量。右列可直接当排课表用。</p></div>
+  %s
+</div></section>''' % table(1170)
+
+    body += '''<section class="block tint"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">PROPS &amp; TURNS</div><h2 class="sec-title">道具与换装</h2>
+    <p class="sec-sub">七项道具，全部低成本自制；四次换装都在 30–90 秒内完成，且都是“只加一件”，不换衣不下场。</p></div>
+  %s
+  <div class="sec-head" style="margin-top:var(--s12)"><h3 class="sub-title">换装与转场时间</h3></div>
+  %s
+</div></section>''' % (table(1233), table(1201))
+
+    body += '''<section class="block"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">LIGHT &amp; SOUND</div><h2 class="sec-title">灯光与音效 Cue</h2>
+    <p class="sec-sub">九个光位、七个音效点，简表一份。有投影就上投影，没有也不塌。</p></div>
+  <details class="more"><summary>展开 Cue 简表</summary>%s</details>
+</div></section>''' % table(1185)
+
+    body += '''<section class="block tint"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">HOW TO START</div><h2 class="sec-title">三步开排</h2></div>
+  <div class="grid grid-3">
+    <div class="card"><div class="num">第一步</div><h3>要本子</h3><p>先读剧本全文与唱段页。完整的台本、人物表、道具与灯光 cue 都在站内，版权稿与排练手册来函索取。</p></div>
+    <div class="card"><div class="num">第二步</div><h3>试一场</h3><p>排一场“第四场 生灵”，八个生灵段，是全剧最好玩也最见功力的一场。一次课就能看出这台戏合不合你们。</p></div>
+    <div class="card"><div class="num">第三步</div><h3>定版本</h3><p>按场地与申报口径定完整版、巡演版还是校园版，再谈授权与改编。需要缩短时长，七刀表直接照着走。</p></div>
+  </div>
+</div></section>'''
+
+    body += '''<section class="block"><div class="wrap">%s</div></section>''' % contact_card()
+
+    body += '''<section class="block tint"><div class="wrap"><div class="materials">
+  <div class="mat-txt"><div class="sec-kicker">TAKE IT WITH YOU</div><h2 class="sub-title">可带走的物料</h2>
+    <p>海报与分享卡，点开就是大图。转载、印海报、发朋友圈都行，不必先问。</p></div>
+  <div class="mat-links">
+    <a class="mat-link" href="assets/img/poster.jpg" download><img src="assets/img/poster.jpg" alt="《阿祖见过的那种鸟》竖版海报"><span>竖版海报 1080×1440 · 下载</span></a>
+    <a class="mat-link" href="assets/img/og.jpg" download><img src="assets/img/og.jpg" alt="《阿祖见过的那种鸟》分享卡"><span>分享卡 1200×630 · 下载</span></a>
+  </div>
+</div></div></section>'''
+
+    return page("带回剧场", "book.html", "", body,
+                "《阿祖见过的那种鸟》排演与授权：三个时长档、两种演出版本、演员编制、道具、换装、灯光音效与联系方式。",
+                og_title="把这台戏带回你的剧场 · 阿祖见过的那种鸟")
+
 for fn, content in [
     ("index.html", build_index()),
     ("story.html", build_story()),
     ("script.html", build_script()),
     ("songs.html", build_songs()),
     ("create.html", build_create()),
+    ("book.html", build_book()),
 ]:
     path = os.path.join(BASE, fn)
     open(path, "w", encoding="utf-8").write(content)
