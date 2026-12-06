@@ -62,4 +62,59 @@
     onScroll();
     top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
+
+  // 歌曲展示栏 · 自定义播放器（零依赖）
+  function fmt(t) {
+    if (!isFinite(t)) return '0:00';
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  document.querySelectorAll('.player').forEach(function (box) {
+    var src = box.getAttribute('data-src');
+    if (!src) return;
+    var audio = new Audio(src);
+    audio.preload = 'metadata';
+    var btn = box.querySelector('.player-btn');
+    var fill = box.querySelector('.player-fill');
+    var knob = box.querySelector('.player-knob');
+    var bar = box.querySelector('.player-bar');
+    var tCur = box.querySelector('.player-time');
+    var tDur = box.querySelector('.player-dur');
+
+    function setPlaying(on) {
+      box.classList.toggle('playing', on);
+      btn.setAttribute('aria-label', on ? '暂停' : '播放');
+    }
+    btn.addEventListener('click', function () {
+      if (audio.paused) { audio.play().catch(function () { setPlaying(false); }); }
+      else { audio.pause(); }
+    });
+    audio.addEventListener('play', function () { setPlaying(true); });
+    audio.addEventListener('pause', function () { setPlaying(false); });
+    audio.addEventListener('ended', function () { setPlaying(false); audio.currentTime = 0; });
+    audio.addEventListener('timeupdate', function () {
+      var pct = audio.duration ? (audio.currentTime / audio.duration) : 0;
+      if (fill) fill.style.width = (pct * 100) + '%';
+      if (knob) knob.style.left = (pct * 100) + '%';
+      if (tCur) tCur.textContent = fmt(audio.currentTime);
+    });
+    audio.addEventListener('loadedmetadata', function () {
+      if (tDur && isFinite(audio.duration)) tDur.textContent = fmt(audio.duration);
+    });
+    // 点/拖进度条跳转
+    function seek(e) {
+      if (!audio.duration) return;
+      var r = bar.getBoundingClientRect();
+      var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      var pct = Math.max(0, Math.min(1, x / r.width));
+      audio.currentTime = pct * audio.duration;
+    }
+    if (bar) {
+      bar.addEventListener('click', seek);
+      var dragging = false;
+      bar.addEventListener('mousedown', function () { dragging = true; });
+      document.addEventListener('mouseup', function () { dragging = false; });
+      document.addEventListener('mousemove', function (e) { if (dragging) seek(e); });
+    }
+  });
 })();

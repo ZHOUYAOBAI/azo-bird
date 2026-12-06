@@ -427,6 +427,52 @@ def build_script():
     return page("剧本全文", "script.html", "", body, "《阿祖见过的那种鸟》完整剧本：三幕十场，逐场阅读。")
 
 # ============================================================
+# 歌曲展示栏（demo 试听）——数据驱动，以后加 demo 只需在列表加一条
+# 字段：曲号 / 歌名 / 副题 / 音频文件 / 封面图 / 简介 / 时长(可留空自动读) / 标签
+DEMOS = [
+    (4, "田里的名字", "生灵组曲 · 可分可合",
+     "assets/audio/song04-tianlide-mingzi.mp3", "assets/img/s4.jpg",
+     "白鹭、水牛、野猪、谷雀……田里的每一样，都有自己的名字和声音。八个生灵段，每段四句领唱加一句四字齐唱，段间拟声层叠。",
+     "2:06", ["少儿合唱", "生灵组曲", "四字齐唱"]),
+]
+
+def build_demos():
+    """生成歌曲展示栏 HTML；无 demo 时返回空串。"""
+    cards = []
+    for num, title, sub, audio, cover, desc, dur, tags in DEMOS:
+        if not os.path.exists(os.path.join(BASE, audio)):
+            continue
+        tag_html = "".join('<span class="demo-tag">%s</span>' % E(t) for t in tags)
+        cards.append('''<article class="demo-card reveal">
+  <div class="demo-cover"><img src="%s" alt="《%s》水彩插画" loading="eager" decoding="async">
+    <span class="demo-no">DEMO %02d</span></div>
+  <div class="demo-info">
+    <div class="demo-kicker">♪ 原创歌曲试听</div>
+    <h3>《%s》</h3>
+    <div class="demo-sub">%s</div>
+    <p class="demo-desc">%s</p>
+    <div class="demo-tags">%s</div>
+    <div class="player" data-src="%s">
+      <button class="player-btn" type="button" aria-label="播放">
+        <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <div class="player-main">
+        <div class="player-bar"><div class="player-fill"></div><div class="player-knob"></div></div>
+        <div class="player-meta"><span class="player-time">0:00</span><span class="player-dur">%s</span></div>
+      </div>
+    </div>
+    <a class="demo-link" href="#song%d">查看完整唱词 ↓</a>
+  </div>
+</article>''' % (cover, E(title), num, E(title), E(sub), E(desc), tag_html, audio, E(dur), num))
+    if not cards:
+        return ""
+    return '''<section class="block demo-block" id="demo"><div class="wrap">
+  <div class="sec-head"><div class="sec-kicker">LISTEN</div><h2 class="sec-title">歌曲展示栏</h2>
+    <p class="sec-sub">原创 demo 试听。点播放，听田里的名字一个一个被叫出来。</p></div>
+  <div class="demo-list">%s</div>
+</div></section>''' % "\n".join(cards)
+
 # 唱段
 # ============================================================
 SONGS = [
@@ -470,16 +516,20 @@ def build_songs():
                 lyr.append('<div class="lyric">%s</div>' % E(s))
 
         aud = ('<div class="audience">台下句 · %s</div>' % E(audience)) if audience and "无" not in audience else ""
+        demo_ids = [d[0] for d in DEMOS if os.path.exists(os.path.join(BASE, d[3]))]
+        listen = ('<a class="song-listen" href="#demo">♪ 试听 demo</a>') if num in demo_ids else ""
         items.append('''<article class="song-item" id="song%d"><div class="idx">%02d</div><div>
-<h3>《%s》</h3><div class="meta">%s ｜ %s ｜ %s%s</div>
+<h3>《%s》%s</h3><div class="meta">%s ｜ %s ｜ %s%s</div>
 %s
 <div class="lyrics-box">%s</div>
 <details class="more"><summary>编制与合唱手段</summary><pre>声部编制：%s
 合唱手段：%s
 拍／速：%s　韵：%s</pre></details>
-</div></article>''' % (num, num, E(title), E(voice), E(beat), E(rhyme), E(row[2] if len(row) > 2 else ""), aud, "\n".join(lyr), E(voice), E(method), E(beat), E(rhyme)))
+</div></article>''' % (num, num, E(title), listen, E(voice), E(beat), E(rhyme), E(row[2] if len(row) > 2 else ""), aud, "\n".join(lyr), E(voice), E(method), E(beat), E(rhyme)))
 
     body = page_head("THE SONGS", "十首唱段", "10 首原创童声作品。其中第 4 首为可分可合的《生灵组曲》，内含八个生灵段。")
+    demos = build_demos()
+    body += demos
     body += '''<section class="block"><div class="wrap">
   <div class="prose"><div class="hint">%s</div><div class="hint">%s</div></div>
   <div class="sec-head" style="margin-top:var(--s12)"><div class="sec-kicker">OVERVIEW</div><h2 class="sec-title">唱段总表</h2></div>
