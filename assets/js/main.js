@@ -1,5 +1,7 @@
-// 导航 / 目录高亮 / 返回顶部 —— 零依赖
+// 导航 / 目录高亮 / 入场动效 / 返回顶部 —— 零依赖
 (function () {
+  document.documentElement.classList.add('has-js');
+
   // 移动端菜单
   var toggle = document.querySelector('.nav-toggle');
   var links = document.querySelector('.nav-links');
@@ -7,6 +9,9 @@
     toggle.addEventListener('click', function () { links.classList.toggle('open'); });
     links.addEventListener('click', function (e) {
       if (e.target.tagName === 'A') links.classList.remove('open');
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.nav')) links.classList.remove('open');
     });
   }
 
@@ -17,13 +22,28 @@
     if (f === here || (here === '' && f === 'index.html')) a.classList.add('on');
   });
 
+  // 入场动效：对 .reveal 元素做 IntersectionObserver 淡入
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if (reveals.length) {
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { threshold: .08, rootMargin: '0px 0px -30px 0px' });
+      reveals.forEach(function (el) { io.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add('in'); });
+    }
+  }
+
   // 剧本目录滚动高亮
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
   if (tocLinks.length && 'IntersectionObserver' in window) {
     var targets = tocLinks
       .map(function (a) { return document.querySelector(a.getAttribute('href')); })
       .filter(Boolean);
-    var io = new IntersectionObserver(function (entries) {
+    var io2 = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         tocLinks.forEach(function (a) {
@@ -31,7 +51,7 @@
         });
       });
     }, { rootMargin: '-80px 0px -70% 0px' });
-    targets.forEach(function (t) { io.observe(t); });
+    targets.forEach(function (t) { io2.observe(t); });
   }
 
   // 返回顶部

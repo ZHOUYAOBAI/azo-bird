@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """把 script_full.json 渲染成《阿祖见过的那种鸟》静态站点。零外部依赖。"""
 import json, re, html, os
+import scene_art
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(BASE, "source", "script_full.json")
@@ -163,36 +164,95 @@ def page_head(kicker, title, desc):
 # ============================================================
 # 首页
 # ============================================================
-HERO_ART = '''<svg viewBox="0 0 460 420" role="img" aria-label="稻田、老人与孩子、远处飞来的鹤">
+HERO_ART = '''<svg viewBox="0 0 560 500" role="img" aria-label="夕阳下的稻田，阿祖与孩子守望白鹭飞回">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDF0F2"/><stop offset="1" stop-color="#FDF6E4"/></linearGradient>
-    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C96E"/><stop offset="1" stop-color="#D9A63C"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CFEAF0"/><stop offset=".38" stop-color="#FBF3DD"/>
+      <stop offset=".7" stop-color="#FCE3AE"/><stop offset="1" stop-color="#F8D68C"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#FFF6D2" stop-opacity=".98"/>
+      <stop offset=".45" stop-color="#FCE4A2" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#FCE4A2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2C860"/><stop offset="1" stop-color="#D79F2E"/>
+    </linearGradient>
+    <linearGradient id="fieldFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D3E2B8"/><stop offset="1" stop-color="#B7CE93"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="560" height="500" rx="34"/></clipPath>
   </defs>
-  <circle cx="228" cy="150" r="92" fill="#F7DB9E" opacity=".75"/>
-  <circle cx="228" cy="150" r="70" fill="#F6CD77" opacity=".85"/>
-  <path d="M0 300 Q60 280 120 292 T240 288 T360 296 T460 286 L460 420 L0 420Z" fill="url(#field)"/>
-  <path d="M0 332 Q90 318 180 330 T360 326 T460 332 L460 420 L0 420Z" fill="#C99632" opacity=".55"/>
-  <g stroke="#B88422" stroke-width="2" opacity=".6">
-    <path d="M30 420 Q35 360 30 320 M70 420 Q75 358 70 316 M110 420 Q116 360 110 322 M150 420 Q156 356 150 318 M190 420 Q196 362 190 324 M230 420 Q236 356 230 316 M270 420 Q276 360 270 320 M310 420 Q316 354 310 318 M350 420 Q356 362 350 324 M390 420 Q396 358 390 320 M430 420 Q436 360 430 318"/>
+  <g clip-path="url(#frame)">
+    <rect width="560" height="500" fill="url(#sky)"/>
+    <circle cx="372" cy="168" r="158" fill="url(#glow)"/>
+    <circle cx="372" cy="168" r="74" fill="#FCE9B8"/>
+    <circle cx="372" cy="168" r="61" fill="#F9DA84"/>
+    <g fill="#FFFFFF" opacity=".82">
+      <ellipse cx="86" cy="112" rx="27" ry="12"/><circle cx="72" cy="106" r="13"/>
+      <circle cx="92" cy="100" r="16"/><circle cx="110" cy="108" r="12"/>
+      <ellipse cx="470" cy="88" rx="22" ry="10"/><circle cx="458" cy="82" r="11"/><circle cx="478" cy="78" r="13"/>
+    </g>
+    <path d="M0 296 Q70 244 142 288 Q202 242 272 286 Q342 238 412 284 Q482 246 560 288 L560 360 L0 360Z" fill="#CBDEC6" opacity=".72"/>
+    <path d="M0 326 Q92 290 182 324 Q282 288 382 326 Q472 294 560 328 L560 400 L0 400Z" fill="#AECFA8" opacity=".78"/>
+    <path d="M0 356 Q140 340 280 356 Q420 372 560 352 L560 500 L0 500Z" fill="url(#fieldFar)"/>
+    <g fill="#FFFDF8" opacity=".85">
+      <path d="M436 150 q5-11 10 0 q5-9 9 1 q6 2 3 8 q-13 4-22 0 q-5-4 0-9z"/>
+      <path d="M478 196 q4-9 8 0 q4-8 8 1 q5 2 2 7 q-11 3-18 0 q-4-3 0-8z"/>
+    </g>
+    <g>
+      <path d="M186 158 C150 126 108 126 70 142 C110 148 144 166 174 180 Z" fill="#FFFEFA" stroke="#E6DFCE" stroke-width="1.5"/>
+      <ellipse cx="196" cy="160" rx="29" ry="14" fill="#FFFEFA" transform="rotate(-8 196 160)"/>
+      <path d="M176 152 C160 146 150 132 146 118" stroke="#FFFEFA" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle cx="144" cy="114" r="8" fill="#FFFEFA"/>
+      <path d="M137 114 L117 119 L137 121 Z" fill="#E9A83B"/>
+      <circle cx="147" cy="107" r="3.4" fill="#D25C42"/>
+      <path d="M199 156 C220 118 258 106 296 116 C258 130 228 154 210 174 Z" fill="#FFFEFA" stroke="#E6DFCE" stroke-width="1.5"/>
+      <path d="M296 116 C282 121 268 128 256 138 C272 133 286 124 296 116 Z" fill="#3C4C40"/>
+      <path d="M216 172 L252 190 M213 177 L244 197" stroke="#E9A83B" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    </g>
+    <path d="M0 402 Q140 382 280 402 Q420 422 560 398 L560 500 L0 500Z" fill="url(#field)"/>
+    <path d="M0 448 Q160 430 300 450 Q440 470 560 442 L560 500 L0 500Z" fill="#C9932B" opacity=".42"/>
+    <g stroke="#B58325" stroke-width="2" opacity=".38" fill="none">
+      <path d="M0 424 Q140 406 280 424 Q420 442 560 420"/>
+      <path d="M0 468 Q150 450 300 468 Q450 486 560 462"/>
+      <path d="M60 500 Q70 440 64 410 M180 500 Q190 436 184 408 M320 500 Q330 440 324 410 M460 500 Q470 438 464 408"/>
+    </g>
+    <g>
+      <rect x="92" y="404" width="72" height="7" rx="3" fill="#8A6A3B"/>
+      <path d="M100 411 L96 432 M156 411 L160 432" stroke="#8A6A3B" stroke-width="5" stroke-linecap="round"/>
+      <path d="M108 402 Q106 362 128 362 Q150 362 148 402 Z" fill="#4E8C60"/>
+      <circle cx="128" cy="350" r="15" fill="#EFC9A0"/>
+      <path d="M104 346 Q128 320 152 346 Q128 338 104 346 Z" fill="#D9B77A"/>
+      <path d="M118 348 Q128 340 140 348" stroke="#F4F0E4" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M148 402 L152 432" stroke="#D9B77A" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="153" cy="432" r="4" fill="#D9B77A"/>
+      <path d="M212 406 Q210 352 234 352 Q258 352 256 406 Z" fill="#D25C42"/>
+      <circle cx="234" cy="338" r="14" fill="#EFC9A0"/>
+      <path d="M220 336 Q234 314 248 336 L250 350 Q238 342 220 346 Z" fill="#2C3B30"/>
+      <circle cx="250" cy="326" r="6" fill="#2C3B30"/>
+      <path d="M218 366 L202 344" stroke="#EFC9A0" stroke-width="7" stroke-linecap="round"/>
+      <rect x="193" y="328" width="15" height="21" rx="3" fill="#2C3B30" transform="rotate(-18 200 338)"/>
+      <path d="M226 406 L222 440 M244 406 L250 440" stroke="#3A4A3E" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <g fill="none" stroke="#A9761E" stroke-width="2.6" stroke-linecap="round">
+      <path d="M26 500 C22 442 34 404 28 366"/>
+      <path d="M534 500 C540 446 528 408 536 370"/>
+      <path d="M72 500 C68 458 78 428 74 404"/>
+    </g>
+    <g fill="#EEB23E">
+      <ellipse cx="20" cy="400" rx="4.5" ry="11" transform="rotate(-26 20 400)"/>
+      <ellipse cx="36" cy="414" rx="4.5" ry="11" transform="rotate(24 36 414)"/>
+      <ellipse cx="22" cy="432" rx="4.5" ry="11" transform="rotate(-26 22 432)"/>
+      <ellipse cx="540" cy="404" rx="4.5" ry="11" transform="rotate(24 540 404)"/>
+      <ellipse cx="526" cy="418" rx="4.5" ry="11" transform="rotate(-24 526 418)"/>
+      <ellipse cx="538" cy="436" rx="4.5" ry="11" transform="rotate(24 538 436)"/>
+    </g>
+    <g fill="#FFF6D2" opacity=".8">
+      <circle cx="330" cy="96" r="2.5"/><circle cx="408" cy="70" r="2"/><circle cx="150" cy="76" r="2"/>
+      <circle cx="292" cy="228" r="2"/><circle cx="498" cy="250" r="2.5"/>
+    </g>
   </g>
-  <!-- 三根竹竿 -->
-  <g stroke="#8A6A3A" stroke-width="3"><path d="M300 300 L300 196 M330 302 L330 190 M360 300 L360 198"/></g>
-  <!-- 竹凳 -->
-  <g><rect x="76" y="300" width="58" height="7" rx="3" fill="#8A6A3A"/><path d="M82 307 L80 330 M128 307 L130 330" stroke="#8A6A3A" stroke-width="4"/></g>
-  <!-- 阿祖（坐） -->
-  <g><ellipse cx="104" cy="278" rx="16" ry="20" fill="#4E8C5A"/><circle cx="104" cy="254" r="12" fill="#F2D9B8"/><path d="M92 250 Q104 238 116 250 L116 246 Q104 234 92 246Z" fill="#E8E4DA"/><path d="M100 294 L98 300 M110 294 L112 300" stroke="#4C5C50" stroke-width="5"/></g>
-  <!-- 玉罕（站，举手机） -->
-  <g><ellipse cx="196" cy="282" rx="15" ry="22" fill="#C7523A"/><circle cx="196" cy="252" r="11" fill="#F2D9B8"/><path d="M184 250 Q196 234 208 250 L210 262 Q200 256 184 258Z" fill="#26332C"/><path d="M190 276 L182 258 M202 276 L212 260" stroke="#F2D9B8" stroke-width="6" stroke-linecap="round"/><rect x="206" y="250" width="12" height="17" rx="2" fill="#26332C"/><path d="M190 304 L186 326 M202 304 L206 326" stroke="#4C5C50" stroke-width="6"/></g>
-  <!-- 鹤（远景三只） -->
-  <g fill="#FFFDF6" stroke="#C7523A" stroke-width="2.4">
-    <path d="M256 164 q7-18 14 0 q7-14 12 2 q10 4 4 12 q-18 6-30 0 q-8-6 0-14z"/>
-    <path d="M316 128 q5-14 11 0 q6-11 10 2 q8 3 3 10 q-14 5-24 0 q-6-5 0-12z"/>
-    <path d="M372 176 q5-13 10 0 q5-10 9 2 q7 3 2 9 q-13 4-22 0 q-6-4 0-11z"/>
-  </g>
-  <g fill="#C7523A"><circle cx="270" cy="158" r="3"/><circle cx="326" cy="124" r="2.6"/><circle cx="380" cy="173" r="2.6"/></g>
-  <!-- 稻穗前景 -->
-  <g stroke="#B88422" stroke-width="2.5" fill="none"><path d="M18 420 Q16 372 22 344 M442 420 Q446 370 438 340"/></g>
-  <g fill="#E9A83B"><ellipse cx="18" cy="360" rx="3" ry="7"/><ellipse cx="26" cy="372" rx="3" ry="7"/><ellipse cx="442" cy="356" rx="3" ry="7"/><ellipse cx="434" cy="368" rx="3" ry="7"/></g>
 </svg>'''
 
 def build_index():
@@ -201,15 +261,16 @@ def build_index():
 <div class="stat"><div class="n">46–56<small> 人</small></div><div class="l">A 本全儿童版</div></div>
 <div class="stat"><div class="n">72<small> 分钟</small></div><div class="l">完整版首演</div></div></div>'''
 
-    hero = '''<section class="hero"><div class="hero-in">
-  <div>
-    <div class="eyebrow">少儿合唱童话剧 · 云南德宏盈江</div>
+    hero = '''<section class="hero hero-cover">
+  <div class="hero-cover-art"><img src="assets/img/hero.jpg" alt="夕阳下的金色稻田，祖孙剪影与归来的白鹭" loading="eager" decoding="async"></div>
+  <div class="hero-cover-shade"></div>
+  <div class="wrap hero-cover-in">
+    <div class="eyebrow"><svg class="bird" viewBox="0 0 24 24" fill="#D25C42" aria-hidden="true"><path d="M2 13q5-7 10 0 5-7 10 0-6 2-10 0-4 2-10 0z"/></svg>少儿合唱童话剧 · 云南德宏盈江</div>
     <h1>阿祖见过的<br><span class="mark">那种鸟</span></h1>
     <p class="lede">老人的一根羽毛被鉴定成白鹭的，全村都说他编了一辈子。<br>他的曾孙女不信，<strong>用一季稻田，去等一种四十年没人见过的鸟。</strong></p>
-    <div class="hero-cta"><a class="btn btn-primary" href="story.html">走进这个故事 →</a><a class="btn btn-ghost" href="script.html">阅读剧本</a></div>
+    <div class="hero-cta"><a class="btn btn-primary" href="story.html">走进这个故事 →</a><a class="btn btn-ghost" href="script.html">阅读剧本</a><span class="hero-note">编剧 白耀洲 · 孙子岚 ／ 音乐 彭侠颖 · 白耀洲</span></div>
   </div>
-  <div class="hero-art">%s</div>
-</div></section>''' % HERO_ART
+</section>'''
 
     three = '''<section class="block"><div class="wrap">
   <div class="sec-head"><div class="sec-kicker">THE THREE THREADS</div><h2 class="sec-title">一部剧，三条线</h2><p class="sec-sub">孩子听情节，家长听处境。三条线并行，谁都不掉队。</p></div>
@@ -323,9 +384,11 @@ def build_script():
         title = p(lo)
         items = [i for i in range(lo, hi + 1) if i in D]
         body_items = [i for i in items if i != lo]
+        art = scene_art.render(sid, name)
         scene_html.append('''<article class="scene" id="%s"><div class="scene-head"><div class="act-label">%s</div><h2>%s</h2></div>
 %s
-</article>''' % (sid, E(name), E(title), render_lines(body_items)))
+%s
+</article>''' % (sid, E(name), E(title), art, render_lines(body_items)))
 
     body = page_head("THE SCRIPT", "剧本全文", "三幕十场，加序、间场、尾声。全本 v12 ／ 2026-12-06。")
     body += '''<section class="block"><div class="wrap"><div class="script-layout">
