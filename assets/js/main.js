@@ -63,66 +63,6 @@
     top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
 
-  // ---------- 滚动进度条 / 导航状态 / 返回顶部进度环 ----------
-  var progress = document.createElement('div');
-  progress.className = 'progress';
-  document.body.appendChild(progress);
-  var ring = document.querySelector('.tr-fg');
-  var RING_LEN = 138.2;
-
-  function syncScroll() {
-    var doc = document.documentElement;
-    var max = doc.scrollHeight - window.innerHeight;
-    var pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    progress.style.width = (pct * 100) + '%';
-    if (ring) ring.style.strokeDashoffset = String(RING_LEN * (1 - pct));
-    if (window.scrollY > 80) document.body.classList.add('scrolled');
-    else document.body.classList.remove('scrolled');
-  }
-  window.addEventListener('scroll', syncScroll, { passive: true });
-  window.addEventListener('resize', syncScroll);
-  syncScroll();
-
-  // ---------- 数据条数字滚动 ----------
-  function runCount(el) {
-    var node = el.firstChild;
-    if (!node || node.nodeType !== 3) return;
-    var text = node.nodeValue;
-    var m = /\d+/.exec(text);
-    if (!m) return;
-    var to = parseInt(m[0], 10);
-    var span = document.createElement('span');
-    span.className = 'cnt';
-    span.textContent = '0';
-    var frag = document.createDocumentFragment();
-    if (m.index > 0) frag.appendChild(document.createTextNode(text.slice(0, m.index)));
-    frag.appendChild(span);
-    if (m.index + m[0].length < text.length) {
-      frag.appendChild(document.createTextNode(text.slice(m.index + m[0].length)));
-    }
-    el.replaceChild(frag, node);
-    var start = null, dur = 1100;
-    function step(ts) {
-      if (start === null) start = ts;
-      var p = Math.min(1, (ts - start) / dur);
-      var eased = 1 - Math.pow(1 - p, 3);
-      span.textContent = String(Math.round(to * eased));
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-  var statNums = document.querySelectorAll('.stat .n');
-  if (statNums.length && 'IntersectionObserver' in window) {
-    var ioCount = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { runCount(en.target); ioCount.unobserve(en.target); }
-      });
-    }, { threshold: .55 });
-    statNums.forEach(function (s) { ioCount.observe(s); });
-  } else {
-    statNums.forEach(runCount);
-  }
-
   // ---------- 剧照灯箱 ----------
   var galleryItems = document.querySelectorAll('[data-lb]');
   if (galleryItems.length) {
@@ -159,42 +99,6 @@
     lb.querySelector('.lb-close').addEventListener('click', closeLb);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLb(); });
   }
-
-  // ---------- 卡片微倾斜 ----------
-  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!calm) {
-    document.querySelectorAll('.card, .dm-item, .gal-item').forEach(function (el) {
-      var raf = null;
-      el.addEventListener('pointermove', function (e) {
-        if (el.classList.contains('reveal') && !el.classList.contains('in')) return;
-        var r = el.getBoundingClientRect();
-        var px = (e.clientX - r.left) / r.width - .5;
-        var py = (e.clientY - r.top) / r.height - .5;
-        if (raf) cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(function () {
-          var tf = 'perspective(1000px) rotateX(' + (-py * 5).toFixed(2) + 'deg) rotateY(';
-          tf += (px * 6).toFixed(2) + 'deg) translateY(-6px)';
-          el.style.transform = tf;
-        });
-      });
-      el.addEventListener('pointerleave', function () { el.style.transform = ''; });
-    });
-  }
-
-  // ---------- 按钮涟漪 ----------
-  document.querySelectorAll('.btn').forEach(function (b) {
-    b.addEventListener('click', function (e) {
-      var r = b.getBoundingClientRect();
-      var size = Math.max(r.width, r.height) * 1.6;
-      var s = document.createElement('span');
-      s.className = 'ripple';
-      s.style.width = s.style.height = size + 'px';
-      s.style.left = (e.clientX - r.left - size / 2) + 'px';
-      s.style.top = (e.clientY - r.top - size / 2) + 'px';
-      b.appendChild(s);
-      setTimeout(function () { s.remove(); }, 640);
-    });
-  });
 
   // 歌曲展示栏 · 自定义播放器（零依赖）
   function fmt(t) {
