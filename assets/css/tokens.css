@@ -1,88 +1,61 @@
-/* 《阿祖见过的那种鸟》视觉 token —— 唯一真源 · v2 绘本自然系
-   稻田金 × 秧苗绿 × 天空蓝 × 鹤羽白 × 鹤顶红
-   儿童剧 · 6–12 岁亲子共赏 · 云南德宏盈江
-   设计原则：像一本被阳光晒暖的绘本——纸张、手绘、自然、留白 */
+/* 《阿祖见过的那种鸟》 · 视觉 token · v3
+   一套暖纸中性阶 + 一个赭红 accent。
+   颜色归水彩画所有，界面只负责安静地把字读完。 */
 
 :root {
-  /* 纸张 · 底 */
-  --paper:        #FFFCF2;   /* 暖米白 · 阅读底 */
-  --paper-2:      #FBF4E3;   /* 浅稻 · 次底 */
-  --paper-3:      #F3E7C9;   /* 稻穗浅 · 卡片 */
-  --paper-4:      #EDF4E4;   /* 秧影浅 · 高亮卡 */
+  /* 纸 · 从最实到最松 */
+  --paper:      #F7F4EE;   /* 页面底 */
+  --paper-2:    #F1ECE2;   /* 交替区块 */
+  --paper-3:    #EAE3D6;   /* 抬升面 · 表头 */
+  --card:       #FDFBF7;   /* 卡面 */
+  --ink-deep:   #241F19;   /* 深色带 · 页脚 */
 
-  /* 墨 · 文字 */
-  --ink:          #26372C;   /* 深墨绿 · 正文 */
-  --ink-2:        #536456;   /* 次文字 */
-  --ink-3:        #8B9889;   /* 辅助 */
+  /* 墨 · 三级文字角色 */
+  --ink:        #1F1B16;
+  --ink-2:      #5E554A;
+  --ink-3:      #857A6B;
+  --ink-inv:    #F3EDE2;   /* 深底上的正文 */
+  --ink-inv-2:  #C6BCAC;   /* 深底上的次要 */
 
-  /* 稻田金 · 主强调 */
-  --gold:         #EEB23E;   /* 稻田金 · 提亮 */
-  --gold-deep:    #CB891A;   /* 深稻 · 描边 */
-  --gold-soft:    #FCE6B0;   /* 稻光 */
-  --gold-wash:    #FFF4D8;   /* 稻雾 */
-
-  /* 秧苗绿 · 生机 */
-  --green:        #5FA76E;   /* 秧苗绿 · 提亮 */
-  --green-deep:   #34734A;   /* 深秧 · 标题 */
-  --green-soft:   #DCEEDC;   /* 秧影 */
-  --green-wash:   #EAF6E9;   /* 秧雾 */
-
-  /* 天空蓝 · 清透 */
-  --sky:          #7BC6D8;   /* 天空蓝 · 提亮 */
-  --sky-deep:     #368FA8;   /* 深空 */
-  --sky-soft:     #E0F3F6;   /* 云影 */
-  --sky-wash:     #EFF9FA;   /* 云雾 */
-
-  /* 鹤顶红 · 点睛 */
-  --crane:        #D25C42;   /* 鹤顶红 */
-  --crane-soft:   #F7DDD5;   /* 鹤羽粉 */
-  --crane-wash:   #FCEEEA;
+  /* 赭红 · 全站唯一的强调色 */
+  --accent:       #A6492F;
+  --accent-deep:  #8B3A24;
+  --accent-light: #D9765A;  /* 深底上用 */
 
   /* 线 */
-  --line:         #E9E0CB;
-  --line-2:       #D6C8A7;
+  --line:     rgba(31, 27, 22, .10);
+  --line-2:   rgba(31, 27, 22, .20);
+  --line-inv: rgba(243, 237, 226, .16);
 
   /* 语义 */
-  --bg:           var(--paper);
-  --fg:           var(--ink);
-  --accent:       var(--gold);
-  --accent-2:     var(--green);
+  --bg: var(--paper);
+  --fg: var(--ink);
 
-  /* 字体 */
-  --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
-  --sans:  "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --hand:  "LXGW WenKai", "Kaiti SC", "STKaiti", cursive;
+  /* 字体 · 中文优先，系统字先到，不让页面等一个被墙的字体 */
+  --serif: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC",
+           "Noto Serif CJK SC", "SimSun", Georgia, serif;
+  --sans:  "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+           "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  --mono:  "SF Mono", Menlo, "Roboto Mono", "Courier New", monospace;
 
   /* 间距阶 · 4 的倍数 */
-  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
-  --s5: 20px; --s6: 24px; --s7: 28px; --s8: 32px;
+  --s1: 4px;   --s2: 8px;   --s3: 12px;  --s4: 16px;
+  --s5: 20px;  --s6: 24px;  --s7: 28px;  --s8: 32px;
   --s10: 40px; --s12: 48px; --s14: 56px; --s16: 64px;
   --s20: 80px; --s24: 96px; --s28: 112px;
 
-  /* 圆角 · 绘本柔和 */
-  --r-xs: 6px; --r-sm: 12px; --r-md: 20px; --r-lg: 30px; --r-xl: 42px; --r-pill: 999px;
+  /* 圆角 · 按尺寸分级，不搞全 pill */
+  --r-xs: 4px;  --r-sm: 8px;  --r-md: 12px;  --r-lg: 16px;
 
-  /* 阴影 · 暖调柔光 */
-  --sh-1: 0 3px 14px rgba(90,72,32,.06);
-  --sh-2: 0 12px 34px rgba(90,72,32,.10);
-  --sh-3: 0 22px 60px rgba(52,80,58,.15);
-  --sh-glow: 0 10px 40px rgba(238,178,62,.28);
+  /* 阴影 · 只有真浮起来的东西才有 */
+  --sh-1: 0 1px 2px rgba(31, 27, 22, .05);
+  --sh-2: 0 10px 30px rgba(31, 27, 22, .07);
 
-  /* 动效曲线 */
-  --ease: cubic-bezier(.22,.8,.28,1);
-  --ease-out: cubic-bezier(.16,1,.3,1);
+  /* 动效 · 一条曲线 */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --t-fast: 140ms;
+  --t-mid: 200ms;
+  --t-in: 420ms;
 
-  --maxw: 1120px;
-}
-
-/* 深色场景（英雄故事块 / 尾声） */
-.theme-dark {
-  --bg: #20362B;
-  --fg: #FBF4E3;
-  --line: rgba(251,244,227,.18);
-  --paper: #20362B;
-  --paper-2: #2A4636;
-  --ink: #FBF4E3;
-  --ink-2: #D6E6D6;
-  --ink-3: #A6BFAC;
+  --maxw: 1080px;
 }
